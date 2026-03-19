@@ -86,7 +86,7 @@ const swaggerOptions = {
     },
     security: [{ bearerAuth: [] }],
   },
-  apis: [__dirname + '/server.js'], // Важно! Используем абсолютный путь
+  apis: [__dirname + '/server.js'],
 };
 
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
@@ -334,7 +334,10 @@ app.post('/api/auth/refresh', (req, res) => {
 
   jwt.verify(refreshToken, JWT_REFRESH_SECRET, (err, user) => {
     if (err) {
-      refreshTokens = refreshTokens.filter(t => t.token !== refreshToken);
+      // Удаляем истекший токен
+      const updatedTokens = refreshTokens.filter(t => t.token !== refreshToken);
+      refreshTokens.length = 0;
+      refreshTokens.push(...updatedTokens);
       return res.status(401).json({ error: 'Refresh токен истек' });
     }
 
@@ -372,7 +375,9 @@ app.post('/api/auth/refresh', (req, res) => {
 app.post('/api/auth/logout', (req, res) => {
   const { refreshToken } = req.body;
   if (refreshToken) {
-    refreshTokens = refreshTokens.filter(t => t.token !== refreshToken);
+    const updatedTokens = refreshTokens.filter(t => t.token !== refreshToken);
+    refreshTokens.length = 0;
+    refreshTokens.push(...updatedTokens);
   }
   res.status(200).json({ message: 'Выход выполнен успешно' });
 });
